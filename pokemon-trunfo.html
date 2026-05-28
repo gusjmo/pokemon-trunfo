@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon Super Trunfo</title>
+  <meta name="description" content="Jogo de cartas Super Trunfo com Pokémon - vs CPU ou Multiplayer local!" />
+  <link rel="stylesheet" href="pokemon-trunfo.css" />
+</head>
+<body>
+
+<div class="game-container" id="app">
+
+  <!-- ===== START SCREEN ===== -->
+  <div class="start-screen" id="startScreen">
+    <h1>⚡ Pokémon Super Trunfo</h1>
+    <p>O clássico jogo de cartas agora com Pokémon!</p>
+
+    <!-- MODE SELECTION -->
+    <div class="mode-section" id="modeSection">
+      <h3>🕹️ Escolha o modo de jogo</h3>
+      <div class="mode-buttons">
+        <button class="mode-btn" data-mode="cpu" id="modeCpu">
+          <span class="mode-icon">🤖</span>
+          <span class="mode-title">vs CPU</span>
+          <span class="mode-desc">Jogue contra a máquina</span>
+        </button>
+        <button class="mode-btn" data-mode="pvp" id="modePvp">
+          <span class="mode-icon">👥</span>
+          <span class="mode-title">vs Player</span>
+          <span class="mode-desc">Multiplayer local</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SETUP (shown after mode selection) -->
+    <div class="setup-section hidden" id="setupSection">
+      <div class="name-inputs">
+        <div class="name-field">
+          <label for="p1Name">👤 Player 1</label>
+          <input type="text" id="p1Name" placeholder="Seu nome..." maxlength="15" autocomplete="off" />
+        </div>
+        <div class="name-field hidden" id="p2NameField">
+          <label for="p2Name">👤 Player 2</label>
+          <input type="text" id="p2Name" placeholder="Nome do P2..." maxlength="15" autocomplete="off" />
+        </div>
+      </div>
+
+      <!-- DIFFICULTY (CPU only) -->
+      <div class="difficulty-section" id="diffSection">
+        <h3>🎯 Nível de dificuldade</h3>
+        <div class="difficulty-buttons">
+          <button class="diff-btn" data-diff="easy">
+            <span class="diff-icon">🟢</span>Fácil
+            <span class="diff-desc">CPU escolhe aleatoriamente</span>
+          </button>
+          <button class="diff-btn selected" data-diff="medium">
+            <span class="diff-icon">🟡</span>Médio
+            <span class="diff-desc">CPU usa seu melhor stat</span>
+          </button>
+          <button class="diff-btn" data-diff="hard">
+            <span class="diff-icon">🔴</span>Difícil
+            <span class="diff-desc">CPU analisa seus Pokémon</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RULES -->
+      <div class="rules">
+        <h3>📖 Como jogar</h3>
+        <ul id="rulesList">
+          <li>São <strong>10 rodadas</strong> — quem vencer mais, ganha!</li>
+          <li>A cada rodada, você e o oponente recebem um Pokémon</li>
+          <li>Escolha um atributo e clique em <strong>Confirmar</strong></li>
+          <li>Você tem <strong>10 segundos</strong> para decidir!</li>
+          <li>Quem tiver o maior valor no atributo vence a rodada</li>
+        </ul>
+      </div>
+
+      <button class="btn-start" id="btnStart">🎮 Começar partida</button>
+      <button class="btn-back" id="btnBack">← Voltar</button>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span>Carregando Pokémon...</span>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="gameScreen" class="hidden">
+    <div class="game-header">
+      <h2>⚡ Super Trunfo Pokémon</h2>
+      <div class="header-info">
+        <span class="diff-tag" id="diffTag">Médio</span>
+        <span class="round-counter" id="roundCounter">Rodada 0/10</span>
+        <div class="score">
+          <span><span class="badge player">P1</span> <span id="p1Label">Você</span>: <span class="score-val" id="playerScore">0</span></span>
+          <span><span class="badge cpu" id="p2Badge">C</span> <span id="p2Label">CPU</span>: <span class="score-val" id="cpuScore">0</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TURN INDICATOR (PvP) -->
+    <div class="turn-indicator hidden" id="turnIndicator">
+      <span>🎯 Vez de <strong id="turnName">Player 1</strong> escolher o atributo</span>
+    </div>
+
+    <!-- TIMER -->
+    <div class="timer-container hidden" id="timerContainer">
+      <div class="timer-bar-bg"><div class="timer-bar" id="timerBar"></div></div>
+      <div class="timer-text" id="timerText"></div>
+    </div>
+
+    <!-- ROUND HISTORY -->
+    <div class="round-history" id="roundHistory"></div>
+
+    <div class="battlefield">
+      <div class="card cpu-card" id="cpuCard">
+        <div class="card-back" id="cpuCardBack">
+          <div class="pokeball-icon">❓</div>
+          <div class="card-count" id="cpuCardLabel">CPU</div>
+        </div>
+        <div id="cpuCardFront" class="hidden">
+          <div class="card-header">
+            <img class="poke-img-lg" id="cpuImg" alt="" />
+            <div>
+              <div class="poke-name" id="cpuName"></div>
+              <div class="poke-id" id="cpuId">#000</div>
+            </div>
+          </div>
+          <div class="card-types" id="cpuTypes"></div>
+          <div class="stats" id="cpuStats"></div>
+        </div>
+      </div>
+
+      <div class="vs">⚔️</div>
+
+      <div class="card player-card" id="playerCard">
+        <div class="card-back" id="playerCardBack">
+          <div class="pokeball-icon">❓</div>
+          <div class="card-count" id="playerCardLabel">SUA CARTA</div>
+        </div>
+        <div id="playerCardFront" class="hidden">
+          <div class="card-header">
+            <img class="poke-img-lg" id="playerImg" alt="" />
+            <div>
+              <div class="poke-name" id="playerName"></div>
+              <div class="poke-id" id="playerId">#000</div>
+            </div>
+          </div>
+          <div class="card-types" id="playerTypes"></div>
+          <div class="stats" id="playerStats"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="selector-area" id="selectorArea">
+      <p id="selectorLabel">Escolha um atributo para comparar:</p>
+      <div class="attr-buttons" id="attrButtons"></div>
+      <button class="btn-confirm" id="btnConfirm">✅ Confirmar escolha</button>
+    </div>
+
+    <div class="result-area" id="resultArea"></div>
+  </div>
+
+  <!-- ===== GAME OVER ===== -->
+  <div class="game-over" id="gameOver">
+    <div style="font-size:4rem;margin-bottom:12px;" id="goEmoji">🏆</div>
+    <div class="rank-badge" id="goRank">S</div>
+    <div class="rank-label" id="goRankLabel">Ranking</div>
+    <h2 id="goTitle">Você venceu!</h2>
+    <p id="goDesc">Parabéns!</p>
+    <div class="final-stats" id="goStats"></div>
+    <button class="btn-restart" id="btnRestart">🎮 Jogar novamente</button>
+  </div>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+<script src="pokemon-trunfo.js"></script>
+</body>
+</html>
